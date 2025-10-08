@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio\\AuthApi\\AuthApi.csproj": {}
+    "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\AuthApi.csproj": {}
   },
   "projects": {
-    "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio\\AuthApi\\AuthApi.csproj": {
+    "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\AuthApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio\\AuthApi\\AuthApi.csproj",
+        "projectUniqueName": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\AuthApi.csproj",
         "projectName": "AuthApi",
-        "projectPath": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio\\AuthApi\\AuthApi.csproj",
+        "projectPath": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\AuthApi.csproj",
         "packagesPath": "C:\\Users\\achan\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio\\AuthApi\\obj\\",
+        "outputPath": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\achan\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -48,6 +48,10 @@
               "target": "Package",
               "version": "[9.0.9, )"
             },
+            "Microsoft.AspNetCore.Http": {
+              "target": "Package",
+              "version": "[2.3.0, )"
+            },
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[9.0.9, )"
@@ -55,6 +59,10 @@
             "MongoDB.Driver": {
               "target": "Package",
               "version": "[3.5.0, )"
+            },
+            "Swashbuckle.AspNetCore": {
+              "target": "Package",
+              "version": "[9.0.6, )"
             }
           },
           "imports": [

@@ -28,5 +28,15 @@ namespace AuthApi.Services
         {
             await _projects.InsertOneAsync(project);
         }
+
+        public async Task UpdateAsync(string id, Project project)
+        {
+            await _projects.ReplaceOneAsync(p => p.Id == id, project);
+        }
+
+        public async Task DeleteAsync(string id)
+        {
+            await _projects.DeleteOneAsync(p => p.Id == id);
+        }
     }
 }
