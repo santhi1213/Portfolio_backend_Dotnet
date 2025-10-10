@@ -1,7 +1,109 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+// using AuthApi.Models;
+// using AuthApi.Services;
+// using Microsoft.AspNetCore.Mvc;
+
+// namespace AuthApi.Controllers
+// {
+//     [ApiController]
+//     [Route("api/[controller]")]
+//     public class ProjectController : ControllerBase
+//     {
+//         private readonly ProjectService _projectService;
+
+//         public ProjectController(ProjectService projectService)
+//         {
+//             _projectService = projectService;
+//         }
+
+//         // GET: api/project
+//         [HttpGet]
+//         public async Task<IActionResult> Get()
+//         {
+//             var projects = await _projectService.GetAsync();
+//             return Ok(projects);
+//         }
+
+//         // POST: api/project
+//         [HttpPost]
+//         public async Task<IActionResult> Post([FromForm] ProjectCreateRequest request)
+//         {
+//             var project = new Project
+//             {
+//                 Title = request.Title,
+//                 Description = request.Description,
+//                 Category = request.Category,
+//                 Github = request.Github,
+//                 Live = request.Live,
+//                 Featured = request.Featured,
+//                 Technologies = request.Technologies ?? Array.Empty<string>()
+//             };
+
+//             if (request.ImageFile != null)
+//             {
+//                 using var ms = new MemoryStream();
+//                 await request.ImageFile.CopyToAsync(ms);
+//                 project.Image = Convert.ToBase64String(ms.ToArray());
+//                 project.ImageContentType = request.ImageFile.ContentType;
+//             }
+
+//             var created = await _projectService.AddAsync(project);
+//             return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+//         }
+
+//         // PUT: api/project/{id}
+//         [HttpPut("{id}")]
+//         public async Task<IActionResult> Put(string id, [FromForm] ProjectCreateRequest request)
+//         {
+//             var project = new Project
+//             {
+//                 Title = request.Title,
+//                 Description = request.Description,
+//                 Category = request.Category,
+//                 Github = request.Github,
+//                 Live = request.Live,
+//                 Featured = request.Featured,
+//                 Technologies = request.Technologies ?? Array.Empty<string>()
+//             };
+
+//             if (request.ImageFile != null)
+//             {
+//                 using var ms = new MemoryStream();
+//                 await request.ImageFile.CopyToAsync(ms);
+//                 project.Image = Convert.ToBase64String(ms.ToArray());
+//                 project.ImageContentType = request.ImageFile.ContentType;
+//             }
+
+//             var updated = await _projectService.UpdateAsync(id, project);
+//             if (updated == null) return NotFound("Project not found");
+//             return Ok(updated);
+//         }
+
+//         // DELETE: api/project/{id}
+//         [HttpDelete("{id}")]
+//         public async Task<IActionResult> Delete(string id)
+//         {
+//             var deleted = await _projectService.DeleteAsync(id);
+//             if (!deleted) return NotFound("Project not found");
+//             return NoContent();
+//         }
+//     }
+
+//     public class ProjectCreateRequest
+//     {
+//         public string Title { get; set; } = string.Empty;
+//         public string Description { get; set; } = string.Empty;
+//         public string Category { get; set; } = "fullstack";
+//         public string? Github { get; set; }
+//         public string? Live { get; set; }
+//         public bool Featured { get; set; } = false;
+//         public string[]? Technologies { get; set; }
+//         public IFormFile? ImageFile { get; set; } // Image upload
+//     }
+// }
+
 using AuthApi.Models;
 using AuthApi.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AuthApi.Controllers
 {
@@ -10,194 +112,154 @@ namespace AuthApi.Controllers
     public class ProjectController : ControllerBase
     {
         private readonly ProjectService _projectService;
+        private readonly ILogger<ProjectController> _logger;
 
-        public ProjectController(ProjectService projectService)
+        public ProjectController(ProjectService projectService, ILogger<ProjectController> logger)
         {
             _projectService = projectService;
+            _logger = logger;
         }
 
         // GET: api/project
         [HttpGet]
-        public async Task<IActionResult> GetAllProjects()
+        public async Task<IActionResult> Get()
         {
             try
             {
-                var projects = await _projectService.GetAllAsync();
+                var projects = await _projectService.GetAsync();
                 return Ok(projects);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Error fetching projects", error = ex.Message });
-            }
-        }
-
-        // GET: api/project/{id}
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetProjectById(string id)
-        {
-            try
-            {
-                var project = await _projectService.GetByIdAsync(id);
-                if (project == null)
-                {
-                    return NotFound(new { message = "Project not found" });
-                }
-                return Ok(project);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = "Error fetching project", error = ex.Message });
+                _logger.LogError($"ProjectController.Get Error: {ex.Message}");
+                return StatusCode(500, new { error = ex.Message });
             }
         }
 
         // POST: api/project
-        [Authorize]
         [HttpPost]
-        public async Task<IActionResult> AddProject([FromForm] ProjectDto projectDto)
+        public async Task<IActionResult> Post([FromForm] ProjectCreateRequest request)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(projectDto.Title) || string.IsNullOrWhiteSpace(projectDto.Description))
-                {
-                    return BadRequest(new { message = "Title and Description are required" });
-                }
+                // ✅ Validation
+                if (string.IsNullOrWhiteSpace(request.Title))
+                    return BadRequest(new { error = "Title is required" });
 
-                // Handle image upload
-                string imageBase64 = null;
-                string contentType = null;
-
-                if (projectDto.ImageFile != null && projectDto.ImageFile.Length > 0)
-                {
-                    // Validate file type
-                    var allowedTypes = new[] { "image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp" };
-                    if (!allowedTypes.Contains(projectDto.ImageFile.ContentType.ToLower()))
-                    {
-                        return BadRequest(new { message = "Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed." });
-                    }
-
-                    // Validate file size (max 5MB)
-                    if (projectDto.ImageFile.Length > 5 * 1024 * 1024)
-                    {
-                        return BadRequest(new { message = "File size must not exceed 5MB" });
-                    }
-
-                    // Convert to base64
-                    using (var memoryStream = new MemoryStream())
-                    {
-                        await projectDto.ImageFile.CopyToAsync(memoryStream);
-                        var imageBytes = memoryStream.ToArray();
-                        imageBase64 = Convert.ToBase64String(imageBytes);
-                        contentType = projectDto.ImageFile.ContentType;
-                    }
-                }
+                if (string.IsNullOrWhiteSpace(request.Description))
+                    return BadRequest(new { error = "Description is required" });
 
                 var project = new Project
                 {
-                    Title = projectDto.Title,
-                    Description = projectDto.Description,
-                    Image = imageBase64,
-                    ImageContentType = contentType,
-                    Technologies = projectDto.Technologies ?? new List<string>(),
-                    Category = projectDto.Category,
-                    Github = projectDto.Github,
-                    Live = projectDto.Live,
-                    Featured = projectDto.Featured
+                    Title = request.Title,
+                    Description = request.Description,
+                    Category = request.Category ?? "fullstack",
+                    Github = request.Github,
+                    Live = request.Live,
+                    Featured = request.Featured,
+                    Technologies = request.Technologies ?? Array.Empty<string>()
                 };
 
-                await _projectService.CreateAsync(project);
-                return Ok(new { message = "Project added successfully", project });
+                // ✅ Handle image upload
+                if (request.ImageFile != null && request.ImageFile.Length > 0)
+                {
+                    if (request.ImageFile.Length > 10485760) // 10MB limit
+                        return BadRequest(new { error = "Image file size must be less than 10MB" });
+
+                    using var ms = new MemoryStream();
+                    await request.ImageFile.CopyToAsync(ms);
+                    project.Image = Convert.ToBase64String(ms.ToArray());
+                    project.ImageContentType = request.ImageFile.ContentType;
+                }
+
+                var created = await _projectService.AddAsync(project);
+                return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Error creating project", error = ex.Message });
+                _logger.LogError($"ProjectController.Post Error: {ex.Message}");
+                return StatusCode(500, new { error = ex.Message });
             }
         }
 
         // PUT: api/project/{id}
-        // [Authorize]
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateProject(string id, [FromForm] ProjectDto projectDto)
+        public async Task<IActionResult> Put(string id, [FromForm] ProjectCreateRequest request)
         {
             try
             {
-                var existingProject = await _projectService.GetByIdAsync(id);
-                if (existingProject == null)
-                {
-                    return NotFound(new { message = "Project not found" });
-                }
-
-                // Handle image upload if new image is provided
-                string imageBase64 = existingProject.Image;
-                string contentType = existingProject.ImageContentType;
-
-                if (projectDto.ImageFile != null && projectDto.ImageFile.Length > 0)
-                {
-                    // Validate file type
-                    var allowedTypes = new[] { "image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp" };
-                    if (!allowedTypes.Contains(projectDto.ImageFile.ContentType.ToLower()))
-                    {
-                        return BadRequest(new { message = "Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed." });
-                    }
-
-                    // Validate file size (max 5MB)
-                    if (projectDto.ImageFile.Length > 5 * 1024 * 1024)
-                    {
-                        return BadRequest(new { message = "File size must not exceed 5MB" });
-                    }
-
-                    // Convert to base64
-                    using (var memoryStream = new MemoryStream())
-                    {
-                        await projectDto.ImageFile.CopyToAsync(memoryStream);
-                        var imageBytes = memoryStream.ToArray();
-                        imageBase64 = Convert.ToBase64String(imageBytes);
-                        contentType = projectDto.ImageFile.ContentType;
-                    }
-                }
+                if (string.IsNullOrWhiteSpace(id))
+                    return BadRequest(new { error = "ID is required" });
 
                 var project = new Project
                 {
-                    Id = id,
-                    Title = projectDto.Title,
-                    Description = projectDto.Description,
-                    Image = imageBase64,
-                    ImageContentType = contentType,
-                    Technologies = projectDto.Technologies ?? new List<string>(),
-                    Category = projectDto.Category,
-                    Github = projectDto.Github,
-                    Live = projectDto.Live,
-                    Featured = projectDto.Featured
+                    Title = request.Title,
+                    Description = request.Description,
+                    Category = request.Category ?? "fullstack",
+                    Github = request.Github,
+                    Live = request.Live,
+                    Featured = request.Featured,
+                    Technologies = request.Technologies ?? Array.Empty<string>()
                 };
 
-                await _projectService.UpdateAsync(id, project);
-                return Ok(new { message = "Project updated successfully", project });
+                // ✅ Handle image upload
+                if (request.ImageFile != null && request.ImageFile.Length > 0)
+                {
+                    if (request.ImageFile.Length > 10485760) // 10MB limit
+                        return BadRequest(new { error = "Image file size must be less than 10MB" });
+
+                    using var ms = new MemoryStream();
+                    await request.ImageFile.CopyToAsync(ms);
+                    project.Image = Convert.ToBase64String(ms.ToArray());
+                    project.ImageContentType = request.ImageFile.ContentType;
+                }
+
+                var updated = await _projectService.UpdateAsync(id, project);
+                if (updated == null)
+                    return NotFound(new { error = "Project not found" });
+
+                return Ok(updated);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Error updating project", error = ex.Message });
+                _logger.LogError($"ProjectController.Put Error: {ex.Message}");
+                return StatusCode(500, new { error = ex.Message });
             }
         }
 
         // DELETE: api/project/{id}
-        [Authorize]
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteProject(string id)
+        public async Task<IActionResult> Delete(string id)
         {
             try
             {
-                var project = await _projectService.GetByIdAsync(id);
-                if (project == null)
-                {
-                    return NotFound(new { message = "Project not found" });
-                }
+                if (string.IsNullOrWhiteSpace(id))
+                    return BadRequest(new { error = "ID is required" });
 
-                await _projectService.DeleteAsync(id);
-                return Ok(new { message = "Project deleted successfully" });
+                var deleted = await _projectService.DeleteAsync(id);
+                if (!deleted)
+                    return NotFound(new { error = "Project not found" });
+
+                return NoContent();
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "Error deleting project", error = ex.Message });
+                _logger.LogError($"ProjectController.Delete Error: {ex.Message}");
+                return StatusCode(500, new { error = ex.Message });
             }
         }
+    }
+
+    // ✅ DTO for project creation/update
+    public class ProjectCreateRequest
+    {
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string? Category { get; set; } = "fullstack";
+        public string? Github { get; set; }
+        public string? Live { get; set; }
+        public bool Featured { get; set; } = false;
+        public string[]? Technologies { get; set; }
+        public IFormFile? ImageFile { get; set; } // Image upload
     }
 }
