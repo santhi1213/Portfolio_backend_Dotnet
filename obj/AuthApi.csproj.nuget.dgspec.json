@@ -1,30 +1,30 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\AuthApi.csproj": {}
+    "C:\\Users\\santhi.r\\Documents\\GitHub\\Xamp\\Portfolio_backend_Dotnet\\AuthApi.csproj": {}
   },
   "projects": {
-    "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\AuthApi.csproj": {
+    "C:\\Users\\santhi.r\\Documents\\GitHub\\Xamp\\Portfolio_backend_Dotnet\\AuthApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\AuthApi.csproj",
+        "projectUniqueName": "C:\\Users\\santhi.r\\Documents\\GitHub\\Xamp\\Portfolio_backend_Dotnet\\AuthApi.csproj",
         "projectName": "AuthApi",
-        "projectPath": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\AuthApi.csproj",
-        "packagesPath": "C:\\Users\\achan\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\achan\\OneDrive\\Dokumen\\Portfolio_Dotnet\\Portfolio_backend_Dotnet\\obj\\",
+        "projectPath": "C:\\Users\\santhi.r\\Documents\\GitHub\\Xamp\\Portfolio_backend_Dotnet\\AuthApi.csproj",
+        "packagesPath": "C:\\Users\\santhi.r\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\santhi.r\\Documents\\GitHub\\Xamp\\Portfolio_backend_Dotnet\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\achan\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\santhi.r\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
-          "net9.0"
+          "net8.0"
         ],
         "sources": {
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net9.0": {
-            "targetAlias": "net9.0",
+          "net8.0": {
+            "targetAlias": "net8.0",
             "projectReferences": {}
           }
         },
@@ -32,21 +32,15 @@
           "warnAsError": [
             "NU1605"
           ]
-        },
-        "restoreAuditProperties": {
-          "enableAudit": "true",
-          "auditLevel": "low",
-          "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "9.0.300"
+        }
       },
       "frameworks": {
-        "net9.0": {
-          "targetAlias": "net9.0",
+        "net8.0": {
+          "targetAlias": "net8.0",
           "dependencies": {
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
               "target": "Package",
-              "version": "[9.0.9, )"
+              "version": "[8.0.0, )"
             },
             "Microsoft.AspNetCore.Http": {
               "target": "Package",
@@ -54,7 +48,7 @@
             },
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
-              "version": "[9.0.9, )"
+              "version": "[8.0.0, )"
             },
             "MongoDB.Driver": {
               "target": "Package",
@@ -62,7 +56,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[9.0.6, )"
+              "version": "[6.6.2, )"
             }
           },
           "imports": [
@@ -84,7 +78,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.121/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
